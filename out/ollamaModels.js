@@ -38,7 +38,6 @@ const fetch = require('node-fetch');
 const child_process_1 = require("child_process");
 const os = __importStar(require("os"));
 async function ollamaListModels(baseUrl = 'http://localhost:11434') {
-    // Try API first
     try {
         const res = await fetch(`${baseUrl}/api/tags`);
         if (res.ok) {
@@ -46,9 +45,7 @@ async function ollamaListModels(baseUrl = 'http://localhost:11434') {
             return (data.models || []).map((m) => m.name);
         }
     }
-    catch (e) {
-        // ignore and try CLI fallback
-    }
+    catch (e) { }
     // Platform-specific: try to open Ollama app on macOS
     if (os.platform() === 'darwin') {
         try {
@@ -68,7 +65,6 @@ async function ollamaListModels(baseUrl = 'http://localhost:11434') {
             if (err) {
                 return reject(new Error('Failed to run ollama list'));
             }
-            // Parse output: skip header, get first column (model name)
             const lines = stdout.split('\n').filter(l => l.trim());
             if (lines.length < 2) {
                 return resolve([]);

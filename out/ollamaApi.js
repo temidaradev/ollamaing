@@ -12,13 +12,10 @@ async function ollamaChat(req, baseUrl = 'http://localhost:11434') {
         throw new Error(`Ollama API error: ${res.status} ${res.statusText}`);
     }
     let text = await res.text();
-    // Ollama API may return JSONL (one JSON per line, streaming)
     try {
-        // If only one line, parse as JSON
         if (!text.includes('\n')) {
             return JSON.parse(text);
         }
-        // Otherwise, parse all lines and collect assistant content
         const lines = text.split(/\r?\n/).filter(Boolean);
         let lastMessage = '';
         for (const line of lines) {

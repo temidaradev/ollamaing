@@ -35,21 +35,11 @@ var __importStar = (this && this.__importStar) || (function () {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.activate = activate;
 exports.deactivate = deactivate;
-// The module 'vscode' contains the VS Code extensibility API
-// Import the module and reference it with the alias vscode in your code below
 const vscode = __importStar(require("vscode"));
 const ollamaApi_1 = require("./ollamaApi");
 const ollamaModels_1 = require("./ollamaModels");
-// This method is called when your extension is activated
-// Your extension is activated the very first time the command is executed
 function activate(context) {
-    console.log('Congratulations, your extension "ollamaing" is now active!');
-    // Register the helloWorld command as before
-    const disposable = vscode.commands.registerCommand('ollamaing.helloWorld', () => {
-        vscode.window.showInformationMessage('Hello World from ollamaing!');
-    });
-    context.subscriptions.push(disposable);
-    // Register the sidebar webview view provider
+    console.log('ollamaing is now active!');
     const provider = new OllamaingSidebarViewProvider(context.extensionUri);
     context.subscriptions.push(vscode.window.registerWebviewViewProvider('ollamaingView', provider));
 }
@@ -77,7 +67,6 @@ class OllamaingSidebarViewProvider {
         webviewView.webview.onDidReceiveMessage(async (message) => {
             if (message.command === 'chat') {
                 try {
-                    // Always fetch latest context before sending to LLM
                     let contextContent = this.contextContent;
                     let contextLabel = this.contextLabel;
                     if (this.contextType === 'file' && this.contextUri) {
@@ -132,7 +121,6 @@ class OllamaingSidebarViewProvider {
                 }
             }
             else if (message.command === 'selectContext') {
-                // message.type: 'file' | 'folder' | 'workspace'
                 if (message.type === 'file') {
                     const editor = vscode.window.activeTextEditor;
                     if (editor) {
@@ -188,7 +176,7 @@ class OllamaingSidebarViewProvider {
                             }
                             catch { }
                         }
-                        this.contextContent = content.slice(0, 20000); // Limit for LLM input
+                        this.contextContent = content.slice(0, 20000);
                         this.contextLabel = 'Workspace';
                         this.contextType = 'workspace';
                         this.contextUri = folderUri;
@@ -457,6 +445,5 @@ function getNonce() {
     }
     return text;
 }
-// This method is called when your extension is deactivated
 function deactivate() { }
 //# sourceMappingURL=extension.js.map

@@ -1,27 +1,15 @@
-// The module 'vscode' contains the VS Code extensibility API
-// Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 import { ollamaChat } from './ollamaApi';
 import { ollamaListModels } from './ollamaModels';
 
-// This method is called when your extension is activated
-// Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
-	console.log('Congratulations, your extension "ollamaing" is now active!');
+	console.log('ollamaing is now active!');
 
-	// Register the helloWorld command as before
-	const disposable = vscode.commands.registerCommand('ollamaing.helloWorld', () => {
-		vscode.window.showInformationMessage('Hello World from ollamaing!');
-	});
-	context.subscriptions.push(disposable);
-
-	// Register the sidebar webview view provider
 	const provider = new OllamaingSidebarViewProvider(context.extensionUri);
 	context.subscriptions.push(
 		vscode.window.registerWebviewViewProvider('ollamaingView', provider)
 	);
 }
-
 
 class OllamaingSidebarViewProvider implements vscode.WebviewViewProvider {
 	public static readonly viewType = 'ollamaingView';
@@ -53,7 +41,6 @@ class OllamaingSidebarViewProvider implements vscode.WebviewViewProvider {
 		webviewView.webview.onDidReceiveMessage(async (message) => {
 			if (message.command === 'chat') {
 				try {
-					// Always fetch latest context before sending to LLM
 					let contextContent = this.contextContent;
 					let contextLabel = this.contextLabel;
 					if (this.contextType === 'file' && this.contextUri) {
@@ -103,7 +90,6 @@ class OllamaingSidebarViewProvider implements vscode.WebviewViewProvider {
 					webviewView.webview.postMessage({ command: 'models', models: ['llama3'] });
 				}
 			} else if (message.command === 'selectContext') {
-				// message.type: 'file' | 'folder' | 'workspace'
 				if (message.type === 'file') {
 					const editor = vscode.window.activeTextEditor;
 					if (editor) {
@@ -158,7 +144,7 @@ class OllamaingSidebarViewProvider implements vscode.WebviewViewProvider {
 								content += `\n\n// File: ${file.path.split('/').pop()}\n` + doc.getText();
 							} catch {}
 						}
-						this.contextContent = content.slice(0, 20000); // Limit for LLM input
+						this.contextContent = content.slice(0, 20000);
 						this.contextLabel = 'Workspace';
 						this.contextType = 'workspace';
 						this.contextUri = folderUri;
@@ -429,5 +415,4 @@ function getNonce() {
 	return text;
 }
 
-// This method is called when your extension is deactivated
 export function deactivate() {}

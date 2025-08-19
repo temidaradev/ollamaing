@@ -4,16 +4,13 @@ import { exec } from 'child_process';
 import * as os from 'os';
 
 export async function ollamaListModels(baseUrl: string = 'http://localhost:11434'): Promise<string[]> {
-  // Try API first
   try {
     const res = await fetch(`${baseUrl}/api/tags`);
     if (res.ok) {
       const data = await res.json();
       return (data.models || []).map((m: any) => m.name);
     }
-  } catch (e) {
-    // ignore and try CLI fallback
-  }
+  } catch (e) {}
 
   // Platform-specific: try to open Ollama app on macOS
   if (os.platform() === 'darwin') {
@@ -34,7 +31,6 @@ export async function ollamaListModels(baseUrl: string = 'http://localhost:11434
       if (err) {
         return reject(new Error('Failed to run ollama list'));
       }
-      // Parse output: skip header, get first column (model name)
       const lines = stdout.split('\n').filter(l => l.trim());
       if (lines.length < 2) {
         return resolve([]);
